@@ -1,7 +1,11 @@
 """
 R3.08 — Entraînement — Exercice A : Formes géométriques (polymorphisme)
 Partie 1 : la classe mère Forme (validée)
+Partie 2 : Cercle et Rectangle (validée)
 """
+
+# Import en haut du fichier : pi sert au calcul du cercle.
+from math import pi
 
 
 class Forme:
@@ -61,6 +65,52 @@ class Forme:
                              f"(reçu : {valeur})")
 
 
+# =============================================================================
+# Partie 2 — Cercle et Rectangle
+# =============================================================================
+
+class Cercle(Forme):
+    """Un cercle, défini par son rayon. Hérite de Forme : il récupère
+    __str__, __lt__ et _verifier_dimension sans les réécrire."""
+
+    def __init__(self, rayon: float) -> None:
+        # 1) Constructeur parent : crée self.nom. Le nom est toujours
+        #    "Cercle", donc il est écrit ici et pas passé en paramètre.
+        #    super() avec parenthèses = « le parent de cet objet ».
+        super().__init__("Cercle")
+        # 2) Vérification AVANT de stocker : Cercle(-3) est refusé
+        #    dès la création, l'objet invalide n'existe jamais.
+        Cercle._verifier_dimension(rayon)
+        # 3) Stockage de la dimension propre au cercle.
+        self.rayon = rayon
+
+    # Redéfinition des méthodes « à remplir » de Forme : uniquement
+    # le calcul, la vérification a déjà été faite dans __init__.
+    def aire(self) -> float:
+        return pi * self.rayon ** 2
+
+    def perimetre(self) -> float:
+        return 2 * pi * self.rayon
+
+
+class Rectangle(Forme):
+    """Un rectangle, défini par sa largeur et sa hauteur."""
+
+    def __init__(self, largeur: float, hauteur: float) -> None:
+        super().__init__("Rectangle")
+        # Deux dimensions -> deux vérifications, une seule fois chacune.
+        Rectangle._verifier_dimension(hauteur)
+        Rectangle._verifier_dimension(largeur)
+        self.largeur = largeur
+        self.hauteur = hauteur
+
+    def aire(self) -> float:
+        return self.hauteur * self.largeur
+
+    def perimetre(self) -> float:
+        return (self.hauteur + self.largeur) * 2
+
+
 if __name__ == "__main__":
     # Partie 1 seule : on ne peut pas encore créer de formes concrètes,
     # on teste donc les erreurs attendues.
@@ -75,3 +125,11 @@ if __name__ == "__main__":
         Forme("test").aire()
     except NotImplementedError as e:
         print("NotImplementedError :", e)
+
+    # Test 3 (partie 2) : __str__ de Forme marche pour les classes filles
+    print(Cercle(5))
+    print(Rectangle(4, 3))
+    try:
+        Rectangle(4, -1)
+    except ValueError as e:
+        print("ValueError:", e)
