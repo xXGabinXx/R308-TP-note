@@ -2,10 +2,11 @@
 R3.08 — Entraînement — Exercice A : Formes géométriques (polymorphisme)
 Partie 1 : la classe mère Forme (validée)
 Partie 2 : Cercle et Rectangle (validée)
+Partie 3 : Carre et Triangle (validée)
 """
 
-# Import en haut du fichier : pi sert au calcul du cercle.
-from math import pi
+# Imports en haut du fichier : pi pour le cercle, sqrt pour Héron.
+from math import pi, sqrt
 
 
 class Forme:
@@ -111,6 +112,54 @@ class Rectangle(Forme):
         return (self.hauteur + self.largeur) * 2
 
 
+# =============================================================================
+# Partie 3 — Carre et Triangle
+# =============================================================================
+
+class Carre(Rectangle):
+    """Un carré est un rectangle dont les deux côtés sont égaux.
+    Il hérite de Rectangle (pas de Forme) : aire(), perimetre() et la
+    vérification des dimensions sont réutilisées sans être réécrites."""
+
+    def __init__(self, cote: float) -> None:
+        # Le constructeur de Rectangle vérifie et stocke largeur = hauteur
+        # = cote... mais il fixe aussi self.nom = "Rectangle".
+        super().__init__(cote, cote)
+        # self.nom est un attribut normal : on le remplace APRÈS l'appel
+        # au parent pour que le carré s'affiche « Carré ».
+        self.nom = "Carré"
+
+
+class Triangle(Forme):
+    """Un triangle défini par ses trois côtés a, b et c."""
+
+    def __init__(self, a: float, b: float, c: float) -> None:
+        super().__init__("Triangle")
+        # 1) D'abord le type et le signe de chaque côté...
+        Triangle._verifier_dimension(a)
+        Triangle._verifier_dimension(b)
+        Triangle._verifier_dimension(c)
+        # 2) ...ensuite seulement l'inégalité triangulaire : un côté doit
+        #    être strictement plus petit que la somme des deux autres.
+        #    (Dans l'autre ordre, Triangle("3", 4, 5) planterait sur la
+        #    comparaison avec une erreur incompréhensible.)
+        if a >= b + c or b >= a + c or c >= b + a:
+            raise ValueError(f"les côtés {a}, {b}, {c} "
+                             f"ne forment pas un triangle")
+        self.a = a
+        self.b = b
+        self.c = c
+
+    def aire(self) -> float:
+        # Formule de Héron. p = demi-périmètre : on réutilise perimetre()
+        # (avec les parenthèses, sinon on divise la méthode elle-même).
+        p = self.perimetre() / 2
+        return sqrt(p * (p - self.a) * (p - self.b) * (p - self.c))
+
+    def perimetre(self) -> float:
+        return self.a + self.b + self.c
+
+
 if __name__ == "__main__":
     # Partie 1 seule : on ne peut pas encore créer de formes concrètes,
     # on teste donc les erreurs attendues.
@@ -133,3 +182,12 @@ if __name__ == "__main__":
         Rectangle(4, -1)
     except ValueError as e:
         print("ValueError:", e)
+
+    # Test 4 (partie 3)
+    print(Carre(2))
+    print(Triangle(3, 4, 5))
+    try:
+        Triangle(1, 2, 10)
+    except ValueError as e:
+        print("ValueError:", e)
+    print(isinstance(Carre(2), Rectangle))   # True : un carré EST un rectangle
